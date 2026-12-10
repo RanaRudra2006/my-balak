@@ -5,9 +5,27 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "android": { "package": "com.balakmandal.app" },
-    "ios": { "bundleIdentifier": "com.balakmandal.app" },
-    "web": { "output": "single", "favicon": "./assets/icon.png" },
-    "plugins": ["expo-notifications", "expo-image-picker"]
+    "android": {
+      "package": "com.balakmandal.app",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.balakmandal.app"
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-notifications",
+      "expo-image-picker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3ddfd92e-a6f9-49a3-845c-75d8be70abe4"
+      }
+    }
   }
 }
