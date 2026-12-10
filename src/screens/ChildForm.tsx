@@ -45,12 +45,12 @@ export default function ChildForm({ child, onDone, onCancel }: {
 
   return (
     <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-      <Text style={s.title}>{child ? 'बालक edit करें' : 'नया बालक'}</Text>
+      <Text style={s.title}>{child ? 'Edit Child' : 'Add New Child'}</Text>
       <View style={[s.row, { marginBottom: 14 }]}>
         <Avatar url={photo?.uri ?? child?.photoUrl} name={name || '?'} size={88} />
-        <Button outline title="Photo चुनें" onPress={pickPhoto} />
+        <Button outline title="Select Photo" onPress={pickPhoto} />
       </View>
-      <Field label="नाम" value={name} onChangeText={setName} />
+      <Field label="Name" value={name} onChangeText={setName} />
       <Field label="Birthday (DD/MM/YYYY)" value={dob} onChangeText={setDob} keyboardType="numbers-and-punctuation" placeholder="25/08/2015" />
       <Field label="Contact number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
       <Field label="Address" value={address} onChangeText={setAddress} multiline />

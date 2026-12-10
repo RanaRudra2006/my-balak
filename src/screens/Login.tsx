@@ -26,7 +26,7 @@ export default function Login() {
       ]}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={s.title}>🙏 Balak Mandala</Text>
+      <Text style={s.title}>🙏 Bal Mandal</Text>
       <Field
         label="Email"
         value={email}
