@@ -26,9 +26,9 @@ export default function ChildForm({ child, onDone, onCancel }: {
 
   async function save() {
     const iso = parseDob(dob);
-    if (!name.trim()) return notify('नाम लिखें');
-    if (!iso) return notify('Birthday ऐसे लिखें: 25/08/2015');
-    if (!validPhone(phone)) return notify('सही contact number लिखें (10 अंक)');
+    if (!name.trim()) return notify('Enter the name');
+    if (!iso) return notify('Write the birthday like this: 25/08/2015');
+    if (!validPhone(phone)) return notify('Enter a valid contact number (10 digits)');
     setBusy(true);
     try {
       await saveChild(
@@ -38,17 +38,17 @@ export default function ChildForm({ child, onDone, onCancel }: {
       );
       onDone();
     } catch (e: any) {
-      notify('Save नहीं हुआ: ' + e.message);
+      notify('Could not save: ' + e.message);
       setBusy(false);
     }
   }
 
   return (
     <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-      <Text style={s.title}>{child ? 'Edit Child' : 'Add New Child'}</Text>
+      <Text style={s.title}>{child ? 'Edit balak' : 'New balak'}</Text>
       <View style={[s.row, { marginBottom: 14 }]}>
         <Avatar url={photo?.uri ?? child?.photoUrl} name={name || '?'} size={88} />
-        <Button outline title="Select Photo" onPress={pickPhoto} />
+        <Button outline title="Choose photo" onPress={pickPhoto} />
       </View>
       <Field label="Name" value={name} onChangeText={setName} />
       <Field label="Birthday (DD/MM/YYYY)" value={dob} onChangeText={setDob} keyboardType="numbers-and-punctuation" placeholder="25/08/2015" />

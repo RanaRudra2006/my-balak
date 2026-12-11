@@ -68,3 +68,9 @@ create policy photos_read on storage.objects for select to authenticated
 create policy photos_admin on storage.objects for all to authenticated
   using (bucket_id = 'photos' and public.my_role() = 'admin')
   with check (bucket_id = 'photos' and public.my_role() = 'admin');
+
+-- app (login किए users) और server functions को tables की permission
+grant usage on schema public to authenticated, service_role;
+grant select on public.members, public.message_log to authenticated;
+grant select, insert, update, delete on public.children, public.attendance to authenticated;
+grant select, insert, update, delete on public.members, public.children, public.attendance, public.message_log to service_role;

@@ -1,4 +1,4 @@
-// तारीख और phone के helpers (app में)
+// Date and phone helpers (app)
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -6,7 +6,7 @@ export const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-$
 
 export const showDate = (iso: string) => iso.split('-').reverse().join('/');
 
-/** DD/MM/YYYY -> YYYY-MM-DD, गलत या future तारीख पर null */
+/** DD/MM/YYYY -> YYYY-MM-DD, null if invalid or in the future */
 export function parseDob(text: string, now = new Date()): string | null {
   const m = text.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
   if (!m) return null;
@@ -16,7 +16,7 @@ export function parseDob(text: string, now = new Date()): string | null {
   return toISO(date);
 }
 
-/** अगला birthday (आज भी गिना जाता है). 29 Feb साधारण साल में 28 Feb */
+/** Next birthday (today counts). 29 Feb falls on 28 Feb in normal years */
 export function nextBirthday(dob: string, now = new Date()): Date {
   const [, m, d] = dob.split('-').map(Number);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
