@@ -12,6 +12,7 @@ import ChildForm from './src/screens/ChildForm';
 import Dashboard from './src/screens/Dashboard';
 import Login from './src/screens/Login';
 import Messages from './src/screens/Messages';
+import Startup from './src/screens/Startup';
 import { Child, Role, supabase } from './src/supabase';
 import { Button, C, notify, s } from './src/ui';
 
@@ -123,6 +124,7 @@ function Main({ userId }: { userId: string }) {
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -144,7 +146,8 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="dark-content" backgroundColor={C.bg} />
-        {session === undefined ? <ActivityIndicator style={{ flex: 1 }} color={C.main} />
+        {!started ? <Startup onStart={() => setStarted(true)} />
+          : session === undefined ? <ActivityIndicator style={{ flex: 1 }} color={C.main} />
           : session ? <Main key={session.user.id} userId={session.user.id} /> : <Login />}
       </SafeAreaView>
     </SafeAreaProvider>
