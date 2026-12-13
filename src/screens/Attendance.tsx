@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { showDate, toISO } from '../logic';
 import { Child, Role, supabase } from '../supabase';
+import DatePopup from '../DatePopup';
 import { Avatar, Button, C, notify, s } from '../ui';
 
 export default function Attendance({ children, role }: { children: Child[]; role: Role }) {
@@ -9,6 +10,7 @@ export default function Attendance({ children, role }: { children: Child[]; role
   const [marks, setMarks] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [popup, setPopup] = useState(false);
   const day = toISO(date);
   const admin = role === 'admin';
 
@@ -24,8 +26,6 @@ export default function Attendance({ children, role }: { children: Child[]; role
     });
     return () => { current = false; };
   }, [day]);
-
-  const move = (n: number) => setDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + n));
 
   async function save() {
     setBusy(true);
@@ -45,11 +45,14 @@ export default function Attendance({ children, role }: { children: Child[]; role
       contentContainerStyle={s.page}
       ListHeaderComponent={
         <View style={{ marginBottom: 12 }}>
-          <View style={[s.row, { justifyContent: 'space-between', marginBottom: 8 }]}>
-            <Button outline title="←" onPress={() => move(-1)} />
-            <Text style={s.title}>{showDate(day)}</Text>
-            <Button outline title="→" onPress={() => day < toISO(new Date()) && move(1)} />
-          </View>
+          <Pressable onPress={() => setPopup(true)} style={[s.card, s.row, { justifyContent: 'space-between' }]}>
+            <Text style={[s.title, { marginBottom: 0 }]}>📅 {showDate(day)}</Text>
+            <Text style={{ color: C.main, fontWeight: '700' }}>Change ▾</Text>
+          </Pressable>
+          {popup && (
+            <DatePopup value={date} min={new Date(2020, 0, 1)} max={new Date()} title="Attendance date"
+              onClose={() => setPopup(false)} onPick={(d) => { setDate(d); setPopup(false); }} />
+          )}
           <Text style={s.text}>{loading ? 'Loading…' : `Present: ${count} / ${children.length}`}</Text>
           {admin && !loading && children.length > 0 && (
             <View style={[s.row, { marginTop: 8 }]}>

@@ -1,63 +1,42 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import DatePopup from './DatePopup';
+import { showDate, toISO } from './logic';
 import { C, s } from './ui';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-
-function Tap({ label, onPress, on, off }: { label: string; onPress: () => void; on?: boolean; off?: boolean }) {
+function Tap({ label, onPress, on }: { label: string; onPress: () => void; on?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" disabled={off} onPress={onPress}
+    <Pressable accessibilityRole="button" onPress={onPress}
       style={{ minWidth: 44, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.main : 'transparent' }}>
-      <Text style={{ fontSize: 16, fontWeight: '700', color: on ? '#fff' : off ? C.line : C.ink }}>{label}</Text>
+      <Text style={{ fontSize: 16, fontWeight: '700', color: on ? '#fff' : C.ink }}>{label}</Text>
     </Pressable>
   );
 }
 
-/** Pick date and time by tapping only */
+/** Date from a popup calendar, time by tapping + / - */
 export default function WhenPicker({ value, onChange }: { value: Date; onChange: (d: Date) => void }) {
-  const [month, setMonth] = useState(new Date(value.getFullYear(), value.getMonth(), 1));
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const year = month.getFullYear();
-  const m = month.getMonth();
-  const cells: (number | null)[] = [
-    ...Array(month.getDay()).fill(null),
-    ...Array.from({ length: new Date(year, m + 1, 0).getDate() }, (_, i) => i + 1),
-  ];
-
+  const [open, setOpen] = useState(false);
   const hour = value.getHours();
   const minute = value.getMinutes();
   const setTime = (h: number, min: number) =>
     onChange(new Date(value.getFullYear(), value.getMonth(), value.getDate(), h, min));
-  // hour moves inside the same AM/PM half
   const stepHour = (n: number) => setTime((hour >= 12 ? 12 : 0) + ((hour % 12) + n + 12) % 12, minute);
   const stepMinute = (n: number) => setTime(hour, (minute + n + 60) % 60);
+
+  const now = new Date();
+  const max = new Date(now.getFullYear() + 3, 11, 31);
 
   return (
     <View style={{ marginBottom: 12 }}>
       <Text style={s.label}>Date</Text>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Tap label="‹" onPress={() => setMonth(new Date(year, m - 1, 1))} off={month <= today} />
-        <Text style={s.name}>{MONTHS[m]} {year}</Text>
-        <Tap label="›" onPress={() => setMonth(new Date(year, m + 1, 1))} />
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {DAYS.map((d) => (
-          <Text key={d} style={[s.soft, { width: '14.28%', textAlign: 'center' }]}>{d}</Text>
-        ))}
-        {cells.map((d, i) => (
-          <View key={i} style={{ width: '14.28%', alignItems: 'stretch' }}>
-            {d !== null && (
-              <Tap label={String(d)}
-                off={new Date(year, m, d) < today}
-                on={value.getFullYear() === year && value.getMonth() === m && value.getDate() === d}
-                onPress={() => onChange(new Date(year, m, d, hour, minute))} />
-            )}
-          </View>
-        ))}
-      </View>
+      <Pressable onPress={() => setOpen(true)} style={[s.input, s.row, { justifyContent: 'space-between' }]}>
+        <Text style={s.text}>📅 {showDate(toISO(value))}</Text>
+        <Text style={{ color: C.main, fontWeight: '700' }}>Change ▾</Text>
+      </Pressable>
+      {open && (
+        <DatePopup value={value} min={now} max={max} title="Choose date" onClose={() => setOpen(false)}
+          onPick={(d) => { onChange(new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, minute)); setOpen(false); }} />
+      )}
 
       <Text style={[s.label, { marginTop: 10 }]}>Time</Text>
       <View style={[s.row, { justifyContent: 'center' }]}>
