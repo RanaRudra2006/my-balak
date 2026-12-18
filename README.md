@@ -1,4 +1,4 @@
-# बालक मंडल App — चालू करने का तरीका
+# बाल मंडल App — चालू करने का तरीका
 
 **चाहिए:** एक computer, Node.js (LTS), internet, और मुफ़्त accounts: supabase.com और expo.dev.
 
